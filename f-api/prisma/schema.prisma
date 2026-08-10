@@ -5,6 +5,7 @@ generator client {
 }
 
 datasource db {
+
   provider   = "postgresql"
   extensions = [pgvector(map: "vector")]
 }
@@ -73,10 +74,16 @@ model User {
   subscriptions  Subscription[]
   ownedAssets    AtomicAsset[]
   posts          FeedPost[]
+  url       String   // The public URL returned by Vercel Blob
+  pathname  String   // Original filename/path in Blob storage
+  contentType String?
+  size      Int?
   
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 }
+
+
 
 model Pet {
   id              String      @id @default(uuid())
