@@ -74,8 +74,8 @@ model User {
   subscriptions  Subscription[]
   ownedAssets    AtomicAsset[]
   posts          FeedPost[]
-  url       String   // The public URL returned by Vercel Blob
-  pathname  String   // Original filename/path in Blob storage
+  url       String?  // The public URL returned by Vercel Blob
+  pathname  String?   // Original filename/path in Blob storage
   contentType String?
   size      Int?
   

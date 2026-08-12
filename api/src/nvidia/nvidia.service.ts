@@ -36,12 +36,12 @@ export class NvidiaService {
     'https://integrate.api.nvidia.com/v1/chat/completions';
 
   constructor(private configService: ConfigService) {
-    // ✅ Safely pulling your new (safe) API key from the .env file
+    // Safely pulling your new API key from the .env file
     this.ngcApiKey = this.configService.get<string>('NGC_API_KEY') || '';
   }
 
   async generateResponse(prompt: string, imageData?: string): Promise<string> {
-    // ✅ Using the exact model from your snippet!
+    // Using the exact model from your snippet!
     let selectedModel = 'meta/llama-4-maverick-17b-128e-instruct';
     let messageContent: ChatMessage['content'] = prompt;
 
@@ -54,7 +54,7 @@ export class NvidiaService {
       ];
     }
 
-    // ✅ Added the exact payload parameters from your snippet
+    // Added the exact payload parameters from your snippet
     const payload: NvidiaPayload = {
       model: selectedModel,
       messages: [
