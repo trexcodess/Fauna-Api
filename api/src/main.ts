@@ -13,7 +13,7 @@ async function bootstrap() {
     origin: 'http://localhost:3000', // Your Next.js frontend URL
     credentials: true,
   });
-  await app.listen(process.env.PORT);
+  await app.listen(process.env.PORT ?? 3000);
 }
 
 bootstrap();
