@@ -64,7 +64,7 @@ model User {
   pets           Pet[]       @relation("PetParent")
   sightings      Sighting[]  @relation("DetectiveSightings")
   posts          FeedPost[]  @relation("UserFeedPosts")
-  subscriptions  Subscription[]
+  memberships  Membership[]
 
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
