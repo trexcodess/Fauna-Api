@@ -31,40 +31,39 @@ interface NvidiaResponse {
 @Injectable()
 export class NvidiaService {
   private readonly logger = new Logger(NvidiaService.name);
-  private readonly ngcApiKey: string;
-  private readonly BASE_API_URL =
-    'https://integrate.api.nvidia.com/v1/chat/completions';
+  private readonly apiKey: string;
+  private readonly baseApiUrl: string;
 
   constructor(private configService: ConfigService) {
-    // Safely pulling your new API key from the .env file
-    this.ngcApiKey = this.configService.get<string>('HUGGINGFACE_API_KEY') || '';
+    // Pulling keys and URLs directly from your Render environment variables
+    this.apiKey = this.configService.get<string>('HUGGINGFACE_API_KEY') || '';
+    this.baseApiUrl = this.configService.get<string>('BASE_API_URL') || 'https://api-inference.huggingface.co/models/HuggingFaceM4/idefics2-8b-chatty';
   }
 
   async generateResponse(prompt: string, imageData?: string): Promise<string> {
-    // Using the exact model from your snippet!
-    let selectedModel = 'meta/llama-4-maverick-17b-128e-instruct';
+    let selectedModel = 'HuggingFaceM4/idefics2-8b';
     let messageContent: ChatMessage['content'] = prompt;
 
-    // Smart Fallback: If you send an image, switch to a Vision model
+    // Switch config structure for vision inputs (Nose print & Gait analysis)
     if (imageData) {
-      selectedModel = 'meta/llama-3.2-90b-vision-instruct';
+      selectedModel = 'HuggingFaceM4/idefics2-8b';
       messageContent = [
-        { type: 'text', text: prompt },
-        { type: 'image_url', image_url: { url: imageData } },
+        { 
+          type: 'text', 
+          text: `Analyze the attached visual sample for fine-grained structural biometric patterns (nose print ridge configuration or movement/gait dynamics): ${prompt}` 
+        },
+        { 
+          type: 'image_url', 
+          image_url: { url: imageData } 
+        },
       ];
     }
 
-    // Added the exact payload parameters from your snippet
     const payload: NvidiaPayload = {
       model: selectedModel,
-      messages: [
-        {
-          role: 'user',
-          content: messageContent,
-        },
-      ],
+      messages: [{ role: 'user', content: messageContent }],
       max_tokens: 2048,
-      temperature: 1.0,
+      temperature: 0.2, // Keeps biometric descriptions analytical and precise
       top_p: 1.0,
       frequency_penalty: 0.0,
       presence_penalty: 0.0,
@@ -72,30 +71,28 @@ export class NvidiaService {
     };
 
     try {
-      this.logger.log(`🚀 Sending request to NVIDIA API...`);
+      this.logger.log(`🚀 Sending request to API...`);
       this.logger.log(`🧠 Target Model: ${selectedModel}`);
 
-      const response = await axios.post<NvidiaResponse>(this.baseUrl, payload, {
+      const response = await axios.post<NvidiaResponse>(this.baseApiUrl, payload, {
         headers: {
-          Authorization: `Bearer ${this.ngcApiKey}`,
+          Authorization: `Bearer ${this.apiKey}`,
           Accept: 'application/json',
           'Content-Type': 'application/json',
         },
       });
 
-      this.logger.log(`✅ Success! Response received.`);
+      this.logger.log(`Success! Analysis received.`);
       return response.data.choices[0]?.message.content || '';
     } catch (error: any) {
       console.log('\n\n=================================================');
-      this.logger.error(
-        `🚨 NVIDIA API REJECTED THE REQUEST FOR: ${selectedModel}`,
-      );
+      this.logger.error(`🚨 API REJECTED THE REQUEST FOR: ${selectedModel}`);
       this.logger.error(
         error.response?.data?.detail || error.response?.data || error.message,
       );
       console.log('=================================================\n\n');
 
-      throw new Error(`NVIDIA API request failed for model: ${selectedModel}`);
+      throw new Error(`API request failed for model: ${selectedModel}`);
     }
   }
 }
