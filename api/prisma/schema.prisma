@@ -6,6 +6,7 @@ generator client {
 datasource db {
   provider   = "postgresql"
   extensions = [pgvector(map: "vector")]
+
 }
 
 //  Pet Membership
