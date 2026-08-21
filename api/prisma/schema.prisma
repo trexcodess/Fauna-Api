@@ -94,7 +94,7 @@ model Pet {
   nosePrintUrl    String?
   nosePrintHash   String?
   noseEmbedding   Unsupported("vector(1536)")?
-  geometryJson    Json?       // Neck, chest, spine dimensions
+  geometry    Json?       // of neck, chest, spine dimensions
 
   // 
   gaitVideoUrl    String?
