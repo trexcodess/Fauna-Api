@@ -1,25 +1,23 @@
 generator client {
   provider        = "prisma-client-js"
   previewFeatures = ["postgresqlExtensions"]
-  moduleFormat    = "cjs"
 }
 
 datasource db {
-
   provider   = "postgresql"
+  url        = env("DATABASE_URL")
   extensions = [pgvector(map: "vector")]
 }
 
-// --- Enums ---
+//  Pet Membership
 
 enum UserRole {
-  ADMIN
-  MANAGER
-  MEMBER
-  GUARDIAN
-  DETECTIVE
-  TRAINER
-  GUEST
+  PARENT      // Pet Parent / Guardian
+  DETECTIVE   // Pet Detective (Search & Rescue Helper)
+  TRAINER     // Pet Coach & Movement Specialist
+  MEMBER      // Pet Friend & Community Scout
+  MANAGER     // Rescue Team Leader
+  GUEST       // New Friend / Explorer
 }
 
 enum PetStatus {
@@ -30,14 +28,13 @@ enum PetStatus {
 }
 
 enum AuthMethod {
-  wallet
-  paypal
   email
+  wallet
+  pin
 }
 
 enum Currency {
-  USDC
-  SOL
+  USD
   AR
 }
 
@@ -46,68 +43,73 @@ enum MediaType {
   video
 }
 
-// --- User & Auth Core Models ---
+// 
 
 model User {
   id             String      @id @default(uuid())
   email          String      @unique
-  arweaveAddress String?     @unique
-  solanaAddress  String?     @unique
-  xrplAddress    String?     @unique
-  name           String?
-  emailVerified  Boolean     @default(false)
-  image          String?
+  name           String?     // Displayed as "E. Rostova"
   username       String?     @unique
-  role           UserRole    @default(MEMBER) // Renamed from 'user' to 'role' for clarity
+  avatarUrl      String?
+  role           UserRole    @default(PARENT)
   bio            String?     @db.Text
+  isOnline       Boolean     @default(true)
   isSubscribed   Boolean     @default(false)
-  authMethod     AuthMethod? @default(wallet)
+  authMethod     AuthMethod  @default(email)
   password       String
+  agentRank      String      @default("GOLD ECHO")
 
-  pets           Pet[]       @relation("Owner")
-  investigations Sighting[]  @relation("Detective")
-  agentRank      String      @default("BRONZE_ECHO")
+  payoutAddress  String?     @unique
+  arweaveAddress String?     @unique
 
-  sessions       Session[]
-  accounts       Account[]
-
+  pets           Pet[]       @relation("PetParent")
+  sightings      Sighting[]  @relation("DetectiveSightings")
+  posts          FeedPost[]  @relation("UserFeedPosts")
   subscriptions  Subscription[]
-  ownedAssets    AtomicAsset[]
-  posts          FeedPost[]
-  url       String?  // The public URL returned by Vercel Blob
-  pathname  String?   // Original filename/path in Blob storage
-  contentType String?
-  size      Int?
-  
+
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 }
 
-
+// --- Companion Pet Records ---
 
 model Pet {
   id              String      @id @default(uuid())
   name            String
+  species         String      @default("DOG") // DOG, CAT, BIRD, REPTILE, HORSE, etc.
+  breed           String?
+  ageYears        Int         @default(1)
+  ageMonths       Int         @default(0)
+  weightLbs       Float       @default(20)
+  gender          String      @default("Unknown")
+  colorMarkings   String?
+  photoUrl        String?
   status          PetStatus   @default(SAFE)
   
-  // Relation Fix: Use the User model, not the Enum
   ownerId         String
-  owner           User        @relation("Owner", fields: [ownerId], references: [id])
+  owner           User        @relation("PetParent", fields: [ownerId], references: [id], onDelete: Cascade)
 
-  // Static Biometrics
+  // 
   microchipId     String?     @unique
-  nosePrintUrl    String?     
+  registryName    String?
+  nosePrintUrl    String?
+  nosePrintHash   String?
   noseEmbedding   Unsupported("vector(1536)")?
-  geometry        String?     @db.Text 
+  geometryJson    Json?       // Neck, chest, spine dimensions
 
-  // Dynamic Biometrics
-  gaitVideoUrl    String?    
-  gaitSignature   Unsupported("vector(768)")? 
+  // 
+  gaitVideoUrl    String?
+  gaitScore       Int?        @default(95)
+  strideLengthCm  Float?
+  flexionCadenceHz Float?
+  gaitSignature   Unsupported("vector(768)")?
 
-  // Bounty Logic
+  // 
   bountyActive    Boolean     @default(false)
   bountyAmount    Float       @default(0)
-  bountyCurrency  Currency    @default(USDC)
+  bountyCurrency  Currency    @default(USD)
+  lastSeenLocation String?
+  emergencyNotes  String?     @db.Text
   lastKnownLat    Float?
   lastKnownLng    Float?
 
@@ -116,110 +118,50 @@ model Pet {
   updatedAt       DateTime    @updatedAt
 }
 
+// <--- Pet Sightings / Helpers --->
+
 model Sighting {
   id               String   @id @default(uuid())
   petId            String
-  pet              Pet      @relation(fields: [petId], references: [id])
+  pet              Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
   detectiveId      String
-  detective        User     @relation("Detective", fields: [detectiveId], references: [id])
+  detective        User     @relation("DetectiveSightings", fields: [detectiveId], references: [id])
   
+  locationName     String
   latitude         Float
   longitude        Float
-  confidenceScore  Float    
-  forensicReport   String   @db.Text 
-  cameraId         String?
-  capturedImageUrl String? 
+  confidenceScore  Float    @default(90)
+  friendlyReport   String   @db.Text
+  capturedImageUrl String?
+  status           String   @default("VERIFIED")
   timestamp        DateTime @default(now())
 }
 
-model Session {
-  id        String   @id @default(uuid())
-  expiresAt DateTime
-  token     String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ipAddress String?
-  userAgent String?
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
+// 
 
-model Account {
-  id                    String    @id @default(uuid())
-  accountId             String
-  providerId            String
-  userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-}
 
-model Verification {
-  id         String   @id @default(uuid())
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-}
-
-model ShipModule {
-  id          String   @id @default(uuid())
-  name        String
-  description String   @db.Text
-  subdomain   String   @unique
-  icon        String
-  claimName   String   
-  
-  subscriptions Subscription[]
-  posts         FeedPost[]
-}
-
-model Subscription {
+model Membership {
   id          String     @id @default(uuid())
   userId      String
-  moduleId    String
-  user        User       @relation(fields: [userId], references: [id])
-  module      ShipModule @relation(fields: [moduleId], references: [id])
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   
-  status      String     @default("ACTIVE") 
-  activatedAt DateTime   @default(now())
-  expiresAt   DateTime?
+  status      String     @default("ACTIVE")
+  createdAt   DateTime   @default(now())
 
-  @@unique([userId, moduleId])
 }
 
-model AtomicAsset {
-  id           String   @id
-  title        String
-  artist       String
-  price        Float
-  currency     Currency
-  image        String
-  audioUrl     String
-  license      String
-  
-  ownerId      String
-  owner        User     @relation(fields: [ownerId], references: [id])
-}
 
 model FeedPost {
-  id        String      @id @default(uuid())
-  content   String      @db.Text
-  mediaUrl  String?
-  mediaType MediaType?
-  timestamp DateTime    @default(now())
+  id        String    @id @default(uuid())
+  content   String    @db.Text
+  imageUrl  String?
+  postType  String    @default("COMMUNITY_UPDATE") // SIGHTING_DISPATCH, TRAINING_TIP, RESCUE_UPDATE
+  badge     String?
+  likes     Int       @default(0)
+  timestamp DateTime  @default(now())
   
   authorId  String
-  author    User        @relation(fields: [authorId], references: [id])
+  author    User      @relation("UserFeedPosts", fields: [authorId], references: [id], onDelete: Cascade)
   
-  moduleId  String?
-  module    ShipModule? @relation(fields: [moduleId], references: [id])
+
 }

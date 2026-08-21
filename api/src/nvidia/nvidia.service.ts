@@ -32,12 +32,12 @@ interface NvidiaResponse {
 export class NvidiaService {
   private readonly logger = new Logger(NvidiaService.name);
   private readonly ngcApiKey: string;
-  private readonly baseUrl =
+  private readonly BASE_API_URL =
     'https://integrate.api.nvidia.com/v1/chat/completions';
 
   constructor(private configService: ConfigService) {
     // Safely pulling your new API key from the .env file
-    this.ngcApiKey = this.configService.get<string>('NGC_API_KEY') || '';
+    this.ngcApiKey = this.configService.get<string>('HUGGINGFACE_API_KEY') || '';
   }
 
   async generateResponse(prompt: string, imageData?: string): Promise<string> {
