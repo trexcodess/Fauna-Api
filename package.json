@@ -10,5 +10,8 @@
     "build": "npm run build --workspace=api",
     "start": "node server.ts",
     "lint": "npm run lint --workspace=api"
+  },
+  "devDependencies": {
+    "@types/node": "^26.3.0"
   }
 }

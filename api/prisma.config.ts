@@ -1,12 +1,4 @@
-<<<<<<< HEAD
 import dotenv from "dotenv";
-=======
-try {
-  require("dotenv/config");
-} catch {
-  // Ignore if dotenv is not loaded yet
-}
->>>>>>> refs/remotes/origin/main
 import type { PrismaConfig } from "prisma";
 
 dotenv.config({ path: "prisma/.env" });
