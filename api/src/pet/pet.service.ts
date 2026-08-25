@@ -57,6 +57,7 @@ export class PetsService {
   async findAll() {
     return this.prisma.pet.findMany({
       orderBy: { createdAt: 'desc' },
+      cacheStrategy: { ttl: 60 },
     });
   }
 }
