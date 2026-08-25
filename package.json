@@ -6,9 +6,9 @@
     "api"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace=api",
+    "dev": "npm run build --workspace=api && node api/dist/main.js",
     "build": "npm run build --workspace=api",
-    "start": "npm run start:prod --workspace=api",
+    "start": "node server.ts",
     "lint": "npm run lint --workspace=api"
   }
 }
