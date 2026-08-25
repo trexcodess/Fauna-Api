@@ -1,6 +1,9 @@
-import "dotenv/config";
+try {
+  require("dotenv/config");
+} catch {
+  // Ignore if dotenv is not loaded yet
+}
 import type { PrismaConfig } from "prisma";
-import { env } from "prisma/config";
 
 export default {
   schema: "prisma/schema.prisma",
@@ -8,7 +11,7 @@ export default {
     path: "prisma/migrations",
   },
   datasource: {
-    url: env("DATABASE_URL"),
+    url: process.env.DATABASE_URL || "postgresql://mock:mock@localhost:5432/mock",
   },
 } satisfies PrismaConfig;
 

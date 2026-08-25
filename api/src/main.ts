@@ -10,10 +10,12 @@ async function bootstrap() {
     }),
   );
   app.enableCors({
-    origin: 'http://localhost:3000', // Your Next.js frontend URL
+    origin: '*',
     credentials: true,
   });
-  await app.listen(process.env.PORT ?? 3000);
+  const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+  await app.listen(port, '0.0.0.0');
+  console.log(`NestJS server listening on http://0.0.0.0:${port}`);
 }
 
-bootstrap();
+void bootstrap();
