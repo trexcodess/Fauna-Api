@@ -1,0 +1,14 @@
+{
+  "name": "fauna-api-root",
+  "version": "0.0.1",
+  "private": true,
+  "workspaces": [
+    "api"
+  ],
+  "scripts": {
+    "dev": "npm run build --workspace=api && node api/dist/main.js",
+    "build": "npm run build --workspace=api",
+    "start": "node server.ts",
+    "lint": "npm run lint --workspace=api"
+  }
+}

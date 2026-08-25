@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto';
 import { PrismaService } from '../prisma/prisma.service';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
@@ -36,7 +36,8 @@ export class AuthService {
       },
     });
 
-    const { password: _, ...result } = user;
+    const { password: _unusedPassword, ...result } = user;
+    void _unusedPassword;
 
     // 1. Generate a token so they are instantly logged in after signing up
     const payload = { email: result.email, sub: result.id };
@@ -49,7 +50,10 @@ export class AuthService {
     };
   }
 
-  async validateUser(email: string, pass: string): Promise<any> {
+  async validateUser(
+    email: string,
+    pass: string,
+  ): Promise<Record<string, unknown> | null> {
     const user = await this.prisma.user.findUnique({
       where: { email },
     });
@@ -57,7 +61,8 @@ export class AuthService {
     if (user) {
       const isPasswordValid = await bcrypt.compare(pass, user.password);
       if (isPasswordValid) {
-        const { password, ...result } = user;
+        const { password: _unused, ...result } = user;
+        void _unused;
         return result;
       }
     }
@@ -72,17 +77,17 @@ export class AuthService {
     };
 
     // Update this to also return 'token' and the 'user' object
-    return {
+    return Promise.resolve({
       token: this.jwtService.sign(payload), // changed from accessToken
       refreshToken: this.jwtService.sign(payload, { expiresIn: '7d' }),
       user: user, // <-- Now React will have the name on Login too!
-    };
+    });
   }
 
-  verifyToken(token: string) {
+  verifyToken(token: string): Record<string, unknown> {
     try {
-      return this.jwtService.verify(token);
-    } catch (error) {
+      return this.jwtService.verify<Record<string, unknown>>(token);
+    } catch {
       throw new UnauthorizedException('Invalid token');
     }
   }

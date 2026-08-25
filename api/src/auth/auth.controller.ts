@@ -23,7 +23,7 @@ export class AuthController {
     return await this.authService.register(registerDto);
   }
 
- @UseGuards(LocalAuthGuard)
+  @UseGuards(LocalAuthGuard)
   @Post('signin')
   async signin(@Request() req: RequestWithUser) {
     return await this.authService.login({
@@ -40,15 +40,17 @@ export class AuthController {
     return req.user;
   }
 
-@Post('refresh')
+  @Post('refresh')
   async refreshToken(@Body('refreshToken') refreshToken: string) {
-    const payload = this.authService.verifyToken(refreshToken);
+    const payload = this.authService.verifyToken(refreshToken) as {
+      sub?: string;
+    } | null;
 
-    if (!payload || typeof payload !== 'object' || !('sub' in payload)) {
+    if (!payload || typeof payload !== 'object' || !('sub' in payload) || !payload.sub) {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    const userId = payload.sub as string;
+    const userId = payload.sub;
     const user = await this.authService.findUserById(userId);
 
     if (!user) {

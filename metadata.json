@@ -1,0 +1,6 @@
+{
+  "name": "Fauna API",
+  "description": "NestJS backend API for Fauna with authentication, pet management, NVIDIA AI forensics, and Prisma ORM.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

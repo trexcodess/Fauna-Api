@@ -16,10 +16,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   // sub is now a string to match the UUID
   async validate(payload: { sub: string; email: string; role: string }) {
-    return {
+    return Promise.resolve({
       id: payload.sub,
       email: payload.email,
       role: payload.role,
-    };
+    });
   }
 }

@@ -44,7 +44,7 @@ export class PetsService {
             ...(imageData && { nosePrint: imageData }),
           },
         });
-      } catch (error: unknown) {
+      } catch {
         console.log(
           'Note: Pet ID not found in database, skipping Prisma update.',
         );

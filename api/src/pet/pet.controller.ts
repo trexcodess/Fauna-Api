@@ -88,7 +88,7 @@ export class PetsController {
       throw new BadRequestException('No video file uploaded by the Agent.');
     }
 
-    this.logger.log(`Received video: ${file.originalname}`);
+    this.logger.log(`Received video: ${file.originalname} with prompt: ${prompt || 'default'}`);
     this.logger.log(
       `Size: ${(file.size / 1024 / 1024).toFixed(2)} MB | Type: ${file.mimetype}`,
     );
@@ -96,11 +96,11 @@ export class PetsController {
     // TODO: Pass this to your NVIDIA Service or Video processing logic
     // Example: const report = await this.nvidiaService.analyzeVideo(file, prompt);
 
-    return {
+    return Promise.resolve({
       status: 'SUCCESS',
       message: 'Video received by Agency mainframe.',
       report:
         'GAIT ANALYSIS COMPLETE: Subject exhibits an asymmetric trot matching the target profile. Recommend field verification.',
-    };
+    });
   }
 }
