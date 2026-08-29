@@ -1,25 +1,31 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConfigService } from '@nestjs/config'; // <-- Import this
-import { NvidiaService } from './nvidia.service'; // Adjust path if needed
+import { ConfigService } from '@nestjs/config';
+import { HuggingFaceService } from '../hugface/hugging.service';
 
-describe('NvidiaService', () => {
-  let service: NvidiaService;
+describe('HuggingFaceService', () => {
+  let service: HuggingFaceService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        NvidiaService,
-        // Provide a mock version of ConfigService here:
+        HuggingFaceService,
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn().mockReturnValue('mock-api-key'), // Mock the .get() method
+            get: jest.fn((key: string) => {
+              const values: Record<string, string> = {
+                HUGGINGFACE_API_KEY: 'mock-api-key',
+                HUGGINGFACE_API_URL: 'https://router.huggingface.co/v1/chat/completions',
+                HUGGINGFACE_MODEL: 'HuggingFaceH4/zephyr-7b-beta',
+              };
+              return values[key] || '';
+            }),
           },
         },
       ],
     }).compile();
 
-    service = module.get<NvidiaService>(NvidiaService);
+    service = module.get<HuggingFaceService>(HuggingFaceService);
   });
 
   it('should be defined', () => {

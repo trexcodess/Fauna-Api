@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { NvidiaService } from '../nvidia/nvidia.service';
+import { HuggingFaceService } from '../hugface/hugging.service';
 
 export interface PetUpdateData {
   id?: string;
@@ -13,12 +13,12 @@ export interface PetUpdateData {
 export class PetsService {
   constructor(
     private prisma: PrismaService,
-    private nvidiaService: NvidiaService,
+    private huggingFaceService: HuggingFaceService,
   ) {}
 
   async generateBounties(prompt: string) {
     const responseText: string = String(
-      await this.nvidiaService.generateResponse(prompt),
+      await this.huggingFaceService.generateResponse(prompt),
     );
 
     return { result: responseText };
@@ -29,9 +29,8 @@ export class PetsService {
     imageData: string | undefined,
     petData: PetUpdateData,
   ) {
-    // 4. Wrap in String() to guarantee the type
     const reportText: string = String(
-      await this.nvidiaService.generateResponse(prompt, imageData),
+      await this.huggingFaceService.generateResponse(prompt, imageData),
     );
 
     if (petData?.id) {
@@ -40,8 +39,8 @@ export class PetsService {
           where: { id: petData.id },
           data: {
             microchipId: petData.microchip,
-            geometry: petData.geometry,
-            ...(imageData && { nosePrint: imageData }),
+            geometry: petData.geometry ? JSON.parse(petData.geometry) : undefined,
+            ...(imageData && { nosePrintUrl: imageData }),
           },
         });
       } catch {
@@ -57,7 +56,6 @@ export class PetsService {
   async findAll() {
     return this.prisma.pet.findMany({
       orderBy: { createdAt: 'desc' },
-      cacheStrategy: { ttl: 60 },
     });
   }
 }

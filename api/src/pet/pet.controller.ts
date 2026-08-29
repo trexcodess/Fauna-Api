@@ -93,8 +93,7 @@ export class PetsController {
       `Size: ${(file.size / 1024 / 1024).toFixed(2)} MB | Type: ${file.mimetype}`,
     );
 
-    // TODO: Pass this to your NVIDIA Service or Video processing logic
-    // Example: const report = await this.nvidiaService.analyzeVideo(file, prompt);
+    // TODO: Pass this to the Hugging Face vision pipeline or video processing logic.
 
     return Promise.resolve({
       status: 'SUCCESS',
