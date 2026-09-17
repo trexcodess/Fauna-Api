@@ -1,5 +1,5 @@
 {
-  "name": "fauna-api-root",
+  "name": "fauna-api",
   "version": "0.0.1",
   "private": true,
   "workspaces": [
