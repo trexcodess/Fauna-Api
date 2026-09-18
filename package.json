@@ -1,15 +1,13 @@
 {
   "name": "fauna-api",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "workspaces": [
     "api"
   ],
   "scripts": {
-    "dev": "node server.ts",
     "build": "npm run build --workspace=api",
-    "start": "node server.ts",
-    "lint": "npm run lint --workspace=api"
+    "start": "node api/dist/main"
   },
   "devDependencies": {
     "@types/node": "^26.3.0"
