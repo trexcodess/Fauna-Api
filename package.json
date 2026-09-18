@@ -6,7 +6,7 @@
     "api"
   ],
   "scripts": {
-    "build": "npx run prisma:generate --workspace=api && npx run build --workspace=api",
+    "build": "npx prisma generate  && npm run build",
     "start": "node api/dist/main"
   },
   "devDependencies": {
