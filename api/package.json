@@ -1,7 +1,7 @@
 {
   "name": "fauna-api",
-  "version": "0.0.1",
-  "description": "Pet Community App",
+  "version": "0.0.2",
+  "description": "pet finder api",
   "author": "L.Menyweather",
   "private": true,
   "license": "UNLICENSED",
